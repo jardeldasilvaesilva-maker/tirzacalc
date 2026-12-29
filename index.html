@@ -43,6 +43,14 @@ select:focus,input:focus{border-color:var(--roxo2);background:#fff}
 .resultado .sublinha{font-size:15px;color:#ddd6fe;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22)}
 .resultado .detalhe{display:none;font-size:13.5px;line-height:1.4;color:#fde68a;margin-top:10px}
 .resultado .confira{font-size:13px;line-height:1.4;color:#fed7aa;margin-top:10px}
+#seringa{width:100%;height:auto;margin-top:12px}
+.metaBox{background:var(--lilas);border-radius:16px;padding:13px 14px;margin:0 0 14px}
+.metaBox .topo{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:15px}
+.metaBox .faltam{color:var(--roxo)}
+.barra{height:14px;background:#fff;border-radius:999px;overflow:hidden;margin-top:9px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--roxo),var(--roxo2));border-radius:999px;transition:width .4s}
+.lembrete{display:none;background:var(--aviso);border:1.5px solid #fdba74;border-radius:14px;padding:11px 13px;font-size:15px;line-height:1.45;margin:12px 0;text-align:center}
+.lembrete b{color:#9a3412}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .stat{background:var(--lilas);border-radius:16px;padding:13px 8px;text-align:center}
 .stat .v{font-size:21px;font-weight:900;color:var(--roxo)}
@@ -106,6 +114,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
     <div class="grande" id="resUI">-- UI</div>
     <div class="linha" id="resTracos">--</div>
     <div class="sublinha" id="resML">-- mL</div>
+    <svg id="seringa" viewBox="0 0 560 150" role="img" aria-label="Seringa desenhada mostrando até onde puxar"></svg>
     <div class="detalhe" id="resDetalhe"></div>
     <div class="confira">⚠️ Confira prescrição e rótulo — se não bater, <b>não aplique</b>.</div>
   </div>
@@ -125,12 +134,19 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
       <input id="pesoInicial" inputmode="decimal" autocomplete="off" placeholder="Ex: 90,0">
     </div>
   </div>
-  <button class="btn sec" id="btnConfig" type="button">Salvar altura e peso inicial</button>
+  <label for="metaPeso">Meta de peso <small>(kg, opcional)</small></label>
+  <input id="metaPeso" inputmode="decimal" autocomplete="off" placeholder="Ex: 85,0">
+  <button class="btn sec" id="btnConfig" type="button">Salvar altura, peso inicial e meta</button>
 
   <div class="stats">
     <div class="stat"><div class="v" id="statPeso">--</div><div class="r">peso atual (kg)</div></div>
     <div class="stat"><div class="v" id="statIMC">--</div><div class="r" id="statIMCrot">IMC</div></div>
     <div class="stat"><div class="v" id="statDif">--</div><div class="r">desde o início</div></div>
+  </div>
+
+  <div class="metaBox" id="metaBox" style="display:none">
+    <div class="topo"><span id="metaTxt">🎯 Meta</span><span class="faltam" id="metaFaltam"></span></div>
+    <div class="barra"><i id="metaBarra" style="width:0%"></i></div>
   </div>
 
   <svg id="grafico" viewBox="0 0 560 220" role="img" aria-label="Gráfico da evolução do peso"></svg>
@@ -151,13 +167,40 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
   <ul class="hist" id="hist"></ul>
   <div class="vazio" id="vazio">Nenhum registro ainda.<br>Salve a altura e o peso inicial, ou registre o peso de hoje.</div>
 
-  <button class="btn sec" id="btnBackup" type="button">📋 Compartilhar / baixar meus registros</button>
+  <button class="btn sec" id="btnBackup" type="button">🖼️ Compartilhar meus registros</button>
   <div class="backupRow">
+    <button class="btn sec mini" id="btnPDF" type="button">📄 Compartilhar / baixar PDF</button>
+    <button class="btn sec mini" id="btnTexto" type="button">📋 Baixar em texto</button>
     <button class="btn sec mini" id="btnBackupJson" type="button">⬇️ Baixar backup</button>
     <button class="btn sec mini" id="btnImportar" type="button">⬆️ Restaurar backup</button>
   </div>
-  <p class="dica dicaBackup">O botão grande gera um texto bonito para ler e compartilhar. O backup é o arquivo para restaurar os registros em outro aparelho.</p>
+  <p class="dica dicaBackup">O botão grande gera um cartão bonito em imagem para compartilhar. O backup é o arquivo para restaurar os registros em outro aparelho.</p>
   <input type="file" id="arquivoBackup" accept=".json,application/json" style="display:none" aria-label="Escolher arquivo de backup do TirzaCalc">
+</section>
+
+<section class="card" aria-labelledby="tit-apl">
+  <h2 id="tit-apl">💉 Minhas Aplicações</h2>
+  <p class="dica" id="proximaDose">Registre a aplicação para acompanhar o dia da próxima dose (semanal).</p>
+  <div class="lembrete" id="lembreteDose" role="alert"></div>
+  <div class="grid2">
+    <div>
+      <label for="aplData">Data</label>
+      <input id="aplData" type="date">
+    </div>
+    <div>
+      <label for="aplDose">Dose <small>(mg)</small></label>
+      <input id="aplDose" inputmode="decimal" autocomplete="off" placeholder="Ex: 2,5">
+    </div>
+  </div>
+  <label for="aplLocal">Local do corpo</label>
+  <select id="aplLocal">
+    <option>Abdômen</option><option>Coxa</option><option>Braço</option><option>Glúteo</option><option>Outro</option>
+  </select>
+  <button class="btn" id="btnAplicacao" type="button">+ Registrar aplicação</button>
+  <div class="erro" id="erroApl" role="alert"></div>
+  <ul class="hist" id="histApl"></ul>
+  <div class="vazio" id="vazioApl">Nenhuma aplicação registrada ainda.</div>
+  <button class="btn sec mini" id="btnNotif" type="button" style="width:100%">🔔 Avisar no dia da dose</button>
 </section>
 
 <button class="btn sec" id="btnInstalar" type="button" style="display:none">📲 Instalar o TirzaCalc neste aparelho</button>
@@ -165,7 +208,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 <footer>
   TirzaCalc Pro · Desenvolvido por Jardel da Silva e Silva<br>
   Ferramenta de apoio — não substitui médico ou farmacêutico.<br>
-  <span id="versao">tirzacalc-5</span>
+  <span id="versao">tirzacalc-6</span>
 </footer>
 </div>
 
@@ -180,7 +223,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 
 <script>
 "use strict";
-var VERSAO = "tirzacalc-5";
+var VERSAO = "tirzacalc-6";
 
 /* ===== Contas (mesma matemática do TirzaCalc original, conferida) =====
    Frasco: conc mg em 0,5 mL. Seringa de insulina: 100 UI = 1 mL, logo 0,5 mL = 50 UI.
@@ -216,14 +259,16 @@ function parseNum(v) {
 function fmt(n, casas) { return n.toFixed(casas).replace(".", ","); }
 
 /* ===== Dados salvos no aparelho ===== */
-var K_CONFIG = "tirzacalc_v1_config", K_REG = "tirzacalc_v1_registros";
-var config = { altura: null, pesoInicial: null };
+var K_CONFIG = "tirzacalc_v1_config", K_REG = "tirzacalc_v1_registros", K_APL = "tirzacalc_v1_aplicacoes";
+var config = { altura: null, pesoInicial: null, metaPeso: null };
+var aplicacoes = []; /* [{data, dose, local}] */
 var registros = []; /* [{data:"AAAA-MM-DD", peso:kg}] ordenado por data */
 
 function salvar() {
   try {
     localStorage.setItem(K_CONFIG, JSON.stringify(config));
     localStorage.setItem(K_REG, JSON.stringify(registros));
+    localStorage.setItem(K_APL, JSON.stringify(aplicacoes));
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
   } catch (e) {}
 }
@@ -232,6 +277,8 @@ function carregar() {
     var c = localStorage.getItem(K_CONFIG), r = localStorage.getItem(K_REG);
     if (c) config = JSON.parse(c);
     if (r) registros = JSON.parse(r);
+    var ap = localStorage.getItem(K_APL);
+    if (ap) aplicacoes = JSON.parse(ap);
     /* Migração das chaves do TirzaCalc antigo, se existirem neste aparelho */
     if (!c && !r) {
       var co = localStorage.getItem("tirzConfigInicial_Pro");
@@ -241,6 +288,9 @@ function carregar() {
       if (co || ro) salvar();
     }
   } catch (e) { registros = []; }
+  aplicacoes = (aplicacoes || []).filter(function (x) {
+    return x && /^\d{4}-\d{2}-\d{2}$/.test(x.data) && isFinite(x.dose) && x.dose > 0 && x.dose <= 15;
+  }).sort(function (a, b) { return a.data < b.data ? -1 : 1; });
   registros = (registros || []).filter(function (x) {
     return x && /^\d{4}-\d{2}-\d{2}$/.test(x.data) && isFinite(x.peso) && x.peso > 0;
   }).sort(function (a, b) { return a.data < b.data ? -1 : 1; });
@@ -294,10 +344,40 @@ function calcular() {
     $("resDetalhe").textContent = "";
     $("resDetalhe").style.display = "none";
   }
+  desenharSeringa(r, tipo);
   $("resultado").style.display = "block";
   $("resultado").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
+function desenharSeringa(r, tipo) {
+  var svg = $("seringa");
+  var x0 = 92, x1 = 452, y = 52, h = 52; /* corpo da seringa */
+  var frac = Math.max(0, Math.min(1, r.ui / tipo));
+  var xMarca = x0 + (x1 - x0) * frac;
+  var marcas = "";
+  for (var ui = 0; ui <= tipo; ui += r.uiPorTraco) {
+    var x = x0 + (x1 - x0) * (ui / tipo);
+    var grande = (ui % 10 === 0);
+    marcas += '<line x1="' + x.toFixed(1) + '" y1="' + y + '" x2="' + x.toFixed(1) +
+      '" y2="' + (y + (grande ? 20 : 11)) + '" stroke="#4c1d95" stroke-width="' + (grande ? 2.4 : 1.4) + '"/>';
+    if (grande) marcas += '<text x="' + x.toFixed(1) + '" y="' + (y - 8) +
+      '" font-size="15" font-weight="700" fill="#ddd6fe" text-anchor="middle">' + ui + '</text>';
+  }
+  svg.innerHTML =
+    '<rect x="34" y="' + (y + 8) + '" width="14" height="' + (h - 16) + '" rx="5" fill="#c4b5fd"/>' +
+    '<rect x="48" y="' + (y + h / 2 - 5) + '" width="' + (xMarca - 48) + '" height="10" fill="#a78bfa"/>' +
+    '<rect x="' + (xMarca - 7) + '" y="' + (y + 4) + '" width="14" height="' + (h - 8) + '" rx="4" fill="#6d28d9"/>' +
+    '<rect x="' + x0 + '" y="' + y + '" width="' + (x1 - x0) + '" height="' + h + '" rx="10" fill="rgba(255,255,255,.92)"/>' +
+    '<rect x="' + x0 + '" y="' + y + '" width="' + ((x1 - x0) * frac) + '" height="' + h + '" rx="10" fill="rgba(147,51,234,.45)"/>' +
+    marcas +
+    '<line x1="' + xMarca + '" y1="' + (y - 2) + '" x2="' + xMarca + '" y2="' + (y + h + 14) +
+      '" stroke="#f59e0b" stroke-width="4"/>' +
+    '<path d="M ' + x1 + ' ' + (y + 10) + ' L ' + (x1 + 26) + ' ' + (y + h / 2) + ' L ' + x1 + ' ' + (y + h - 10) + ' Z" fill="#c4b5fd"/>' +
+    '<line x1="' + (x1 + 26) + '" y1="' + (y + h / 2) + '" x2="540" y2="' + (y + h / 2) + '" stroke="#e9d5ff" stroke-width="3.5"/>' +
+    '<text x="' + xMarca + '" y="' + (y + h + 42) + '" font-size="19" font-weight="900" fill="#fbbf24" text-anchor="middle">puxe até ' +
+      fmt(r.ui, 1) + ' UI</text>';
+  svg.setAttribute("aria-label", "Seringa de " + tipo + " UI: puxe até a marca de " + fmt(r.ui, 1) + " UI");
+}
 function pesoAtual() {
   if (registros.length) return registros[registros.length - 1].peso;
   return config.pesoInicial || null;
@@ -342,7 +422,89 @@ function render() {
     li.appendChild(b);
     ul.appendChild(li);
   });
+  renderMeta(atual, base);
+  renderAplicacoes();
   desenharGrafico();
+}
+function progressoMeta(atual, base, meta) {
+  if (!atual || !base || !meta || base === meta) return null;
+  var pct = ((base - atual) / (base - meta)) * 100;
+  return { pct: Math.max(0, Math.min(100, pct)), faltam: atual - meta };
+}
+function renderMeta(atual, base) {
+  var p = progressoMeta(atual, base, config.metaPeso);
+  $("metaBox").style.display = p ? "block" : "none";
+  if (!p) return;
+  $("metaTxt").textContent = "🎯 Meta: " + fmt(config.metaPeso, 1) + " kg";
+  $("metaFaltam").textContent = p.faltam > 0 ? "faltam " + fmt(p.faltam, 1) + " kg" :
+    (p.faltam === 0 ? "meta atingida! 🎉" : "meta superada 🎉");
+  $("metaBarra").style.width = p.pct.toFixed(1) + "%";
+}
+function somarDias(iso, dias) {
+  var p = iso.split("-"), d = new Date(+p[0], +p[1] - 1, +p[2] + dias);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+    String(d.getDate()).padStart(2, "0");
+}
+function proximaDoseISO() {
+  if (!aplicacoes.length) return null;
+  return somarDias(aplicacoes[aplicacoes.length - 1].data, 7);
+}
+function renderAplicacoes() {
+  var ul = $("histApl"); ul.innerHTML = "";
+  $("vazioApl").style.display = aplicacoes.length ? "none" : "block";
+  aplicacoes.slice().reverse().slice(0, 8).forEach(function (apl) {
+    var idx = aplicacoes.indexOf(apl);
+    var li = document.createElement("li");
+    li.innerHTML = '<span class="data"></span><span class="peso"></span><span class="dif"></span>';
+    li.children[0].textContent = dataBR(apl.data);
+    li.children[1].textContent = fmt(apl.dose, 1).replace(",0", "") + " mg";
+    li.children[2].textContent = apl.local || "";
+    var b = document.createElement("button");
+    b.className = "del"; b.type = "button"; b.textContent = "✕";
+    b.setAttribute("aria-label", "Apagar aplicação de " + dataBR(apl.data));
+    b.onclick = function () {
+      if (confirm("Apagar a aplicação de " + dataBR(apl.data) + "?")) {
+        aplicacoes.splice(idx, 1); salvar(); render(); toast("Aplicação apagada.");
+      }
+    };
+    li.appendChild(b); ul.appendChild(li);
+  });
+  var prox = proximaDoseISO(), hoje = hojeISO();
+  if (!prox) {
+    $("proximaDose").textContent = "Registre a aplicação para acompanhar o dia da próxima dose (semanal).";
+    $("lembreteDose").style.display = "none"; return;
+  }
+  $("proximaDose").textContent = "Próxima dose: " + dataBR(prox) + " (7 dias após a última aplicação).";
+  if (prox <= hoje) {
+    $("lembreteDose").innerHTML = prox === hoje ?
+      "💉 <b>Hoje é dia da dose.</b> Confira a prescrição antes de aplicar." :
+      "💉 <b>Dose prevista para " + dataBR(prox) + ".</b> Se atrasou, fale com seu médico — não dobre a dose.";
+    $("lembreteDose").style.display = "block";
+    avisarNotificacao(prox);
+  } else $("lembreteDose").style.display = "none";
+}
+var notificacaoAvisada = "";
+function avisarNotificacao(prox) {
+  try {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    if (notificacaoAvisada === prox) return;
+    notificacaoAvisada = prox;
+    new Notification("TirzaCalc Pro — dia da dose", {
+      body: "Hoje é dia da dose. Confira a prescrição antes de aplicar.", icon: "icon-192.png" });
+  } catch (e) {}
+}
+function registrarAplicacao() {
+  mostrarErro("erroApl", "");
+  var data = $("aplData").value, dose = parseNum($("aplDose").value), local = $("aplLocal").value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "")) { mostrarErro("erroApl", "Escolha a data da aplicação."); return; }
+  if (data > hojeISO()) { mostrarErro("erroApl", "A data não pode ser no futuro."); return; }
+  if (!isFinite(dose) || dose <= 0 || dose > 15) {
+    mostrarErro("erroApl", "Informe a dose aplicada em mg (até 15). Ex.: 2,5"); $("aplDose").focus(); return;
+  }
+  aplicacoes.push({ data: data, dose: dose, local: local });
+  aplicacoes.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+  salvar(); render();
+  toast("✅ Aplicação registrada. Próxima: " + dataBR(proximaDoseISO()) + ".");
 }
 function desenharGrafico() {
   var svg = $("grafico");
@@ -379,9 +541,14 @@ function salvarConfig() {
   if (!isFinite(peso) || peso < 20 || peso > 400) {
     mostrarErro("erroEvo", "Informe um peso inicial válido em kg (ex.: 90,0)."); $("pesoInicial").focus(); return;
   }
-  config = { altura: altura, pesoInicial: peso };
+  var meta = parseNum($("metaPeso").value);
+  if ($("metaPeso").value.trim() && (!isFinite(meta) || meta < 20 || meta > 400)) {
+    mostrarErro("erroEvo", "Informe uma meta de peso válida em kg (ex.: 85,0) ou deixe em branco.");
+    $("metaPeso").focus(); return;
+  }
+  config = { altura: altura, pesoInicial: peso, metaPeso: isFinite(meta) ? meta : null };
   if (!registros.length) registros.push({ data: hojeISO(), peso: peso });
-  salvar(); render(); toast("✅ Altura e peso inicial salvos.");
+  salvar(); render(); toast("✅ Altura, peso inicial e meta salvos.");
 }
 function registrar() {
   mostrarErro("erroEvo", "");
@@ -454,22 +621,183 @@ function textoRegistros(agora) {
   linhas.push("Ferramenta de apoio — não substitui médico ou farmacêutico.");
   return linhas.join("\n") + "\n";
 }
-function compartilharRegistros() {
-  var texto = textoRegistros();
-  var nome = "tirzacalc-meus-registros.txt";
-  function baixar() { baixarArquivo(nome, texto, "text/plain;charset=utf-8"); toast("📋 Registros baixados em texto."); }
+function compartilharArquivo(arquivo, aoBaixar) {
   try {
-    var arquivo = new File([texto], nome, { type: "text/plain" });
     if (navigator.share && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
       navigator.share({ files: [arquivo], title: "TirzaCalc Pro — Meus registros" })
-        .catch(function (e) { if (!e || e.name !== "AbortError") baixar(); });
-      return;
+        .catch(function (e) { if (!e || e.name !== "AbortError") aoBaixar(); });
+      return true;
     }
   } catch (e) {}
-  baixar();
+  return false;
+}
+function baixarTexto() {
+  var texto = textoRegistros();
+  var arquivo = new File([texto], "tirzacalc-meus-registros.txt", { type: "text/plain" });
+  if (!compartilharArquivo(arquivo, function () {
+    baixarArquivo(arquivo.name, texto, "text/plain;charset=utf-8"); toast("📋 Registros baixados em texto.");
+  })) { baixarArquivo(arquivo.name, texto, "text/plain;charset=utf-8"); toast("📋 Registros baixados em texto."); }
+}
+/* Cartão bonito dos registros (imagem e PDF saem do mesmo desenho) */
+function dadosCartao(agora) {
+  agora = agora || new Date();
+  var base = config.pesoInicial || (registros.length ? registros[0].peso : null);
+  var atual = pesoAtual();
+  var historico = registros.slice(-10).map(function (rec) {
+    var idx = registros.indexOf(rec);
+    var linha = dataBR(rec.data) + "  ·  " + fmt(rec.peso, 1) + " kg";
+    if (config.altura) linha += "  ·  IMC " + fmt(calcularIMC(rec.peso, config.altura), 1);
+    if (idx > 0) linha += "  ·  " + sinal(rec.peso - registros[idx - 1].peso) + " kg";
+    return linha;
+  });
+  return {
+    geradoEm: agora.toLocaleDateString("pt-BR") + " às " +
+      agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+    altura: config.altura ? fmt(config.altura / 100, 2) + " m" : "--",
+    inicial: base ? fmt(base, 1) + " kg" : "--",
+    atual: atual ? fmt(atual, 1) + " kg" : "--",
+    imc: (atual && config.altura) ? fmt(calcularIMC(atual, config.altura), 1) : "--",
+    imcRotulo: (atual && config.altura) ? classificarIMC(calcularIMC(atual, config.altura)) : "IMC",
+    diferenca: (atual && base) ? sinal(atual - base) + " kg" : "--",
+    meta: config.metaPeso ? fmt(config.metaPeso, 1) + " kg" : "--",
+    proximaDose: proximaDoseISO() ? dataBR(proximaDoseISO()) : "--",
+    historico: historico,
+    totalRegistros: registros.length
+  };
+}
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function desenharCartao(icone, agora) {
+  var d = dadosCartao(agora);
+  var W = 1080, linhas = Math.max(d.historico.length, 1);
+  var H = 980 + linhas * 62 + 150;
+  var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  var ctx = cv.getContext("2d");
+  var fundo = ctx.createLinearGradient(0, 0, 0, H);
+  fundo.addColorStop(0, "#ede9fe"); fundo.addColorStop(0.35, "#faf5ff"); fundo.addColorStop(1, "#f3e8ff");
+  ctx.fillStyle = fundo; ctx.fillRect(0, 0, W, H);
+  var topo = ctx.createLinearGradient(0, 0, W, 330);
+  topo.addColorStop(0, "#4c1d95"); topo.addColorStop(1, "#9333ea");
+  ctx.fillStyle = topo; rr(ctx, 40, 40, W - 80, 300, 44); ctx.fill();
+  if (icone) { ctx.save(); rr(ctx, 84, 84, 212, 212, 48); ctx.clip(); ctx.drawImage(icone, 84, 84, 212, 212); ctx.restore(); }
+  ctx.fillStyle = "#fff"; ctx.textAlign = "left";
+  ctx.font = "900 72px system-ui, sans-serif"; ctx.fillText("TirzaCalc Pro", 340, 168);
+  ctx.font = "italic 700 40px system-ui, sans-serif"; ctx.fillStyle = "#e9d5ff";
+  ctx.fillText("Sua dose certa, sua evolução em dia.", 340, 232);
+  ctx.font = "600 34px system-ui, sans-serif"; ctx.fillStyle = "#ddd6fe";
+  ctx.fillText("Meus registros · " + d.geradoEm, 340, 292);
+  var stats = [["Altura", d.altura], ["Peso inicial", d.inicial], ["Peso atual", d.atual],
+               ["IMC · " + d.imcRotulo, d.imc], ["Desde o início", d.diferenca],
+               ["Meta · próxima dose", d.meta + " · " + d.proximaDose]];
+  stats.forEach(function (s, i) {
+    var col = i % 3, lin = Math.floor(i / 3);
+    var x = 40 + col * 340, y = 384 + lin * 196;
+    ctx.fillStyle = "#fff"; rr(ctx, x, y, 320, 172, 32); ctx.fill();
+    ctx.strokeStyle = "#e9d5ff"; ctx.lineWidth = 3; rr(ctx, x, y, 320, 172, 32); ctx.stroke();
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#6d28d9"; ctx.font = "900 " + (s[1].length > 10 ? 38 : 58) + "px system-ui, sans-serif";
+    ctx.fillText(s[1], x + 160, y + 82);
+    ctx.fillStyle = "#6b5b8f"; ctx.font = "700 30px system-ui, sans-serif";
+    ctx.fillText(s[0], x + 160, y + 132);
+  });
+  var yHist = 384 + 2 * 196 + 36;
+  ctx.fillStyle = "#fff"; rr(ctx, 40, yHist, W - 80, 96 + linhas * 62, 32); ctx.fill();
+  ctx.strokeStyle = "#e9d5ff"; rr(ctx, 40, yHist, W - 80, 96 + linhas * 62, 32); ctx.stroke();
+  ctx.textAlign = "left"; ctx.fillStyle = "#2e1065";
+  ctx.font = "900 44px system-ui, sans-serif"; ctx.fillText("📊 Histórico de peso", 84, yHist + 68);
+  ctx.font = "600 37px system-ui, sans-serif";
+  if (!d.historico.length) {
+    ctx.fillStyle = "#6b5b8f"; ctx.fillText("Nenhum registro ainda.", 84, yHist + 140);
+  } else {
+    d.historico.forEach(function (linha, i) {
+      ctx.fillStyle = i % 2 ? "#6b5b8f" : "#2e1065";
+      ctx.fillText(linha, 84, yHist + 140 + i * 62);
+    });
+    if (d.totalRegistros > d.historico.length) {
+      ctx.fillStyle = "#6b5b8f"; ctx.font = "600 32px system-ui, sans-serif";
+      ctx.fillText("Mostrando os últimos " + d.historico.length + " de " + d.totalRegistros + " registros.",
+        84, yHist + 140 + linhas * 62 - 8);
+    }
+  }
+  ctx.textAlign = "center"; ctx.fillStyle = "#6b5b8f";
+  ctx.font = "600 31px system-ui, sans-serif";
+  ctx.fillText("Ferramenta de apoio — não substitui médico ou farmacêutico.", W / 2, H - 56);
+  return cv;
+}
+function comCartao(pronto) {
+  var icone = new Image();
+  icone.onload = function () { pronto(desenharCartao(icone)); };
+  icone.onerror = function () { pronto(desenharCartao(null)); };
+  icone.src = "icon-512.png";
+}
+function compartilharRegistros() {
+  comCartao(function (cv) {
+    cv.toBlob(function (blob) {
+      if (!blob) { baixarTexto(); return; }
+      var arquivo = new File([blob], "tirzacalc-meus-registros.png", { type: "image/png" });
+      if (!compartilharArquivo(arquivo, function () {
+        baixarArquivo(arquivo.name, blob, "image/png"); toast("🖼️ Cartão baixado em imagem.");
+      })) { baixarArquivo(arquivo.name, blob, "image/png"); toast("🖼️ Cartão baixado em imagem."); }
+    }, "image/png");
+  });
+}
+/* PDF leve gerado no aparelho: o cartão JPEG dentro de um PDF de 1 página, sem biblioteca */
+function montarPDF(jpeg, larguraPx, alturaPx) {
+  var pagW = 595, pagH = 842, margem = 28;
+  var escala = Math.min((pagW - margem * 2) / larguraPx, (pagH - margem * 2) / alturaPx);
+  var imgW = Math.round(larguraPx * escala), imgH = Math.round(alturaPx * escala);
+  var imgX = Math.round((pagW - imgW) / 2), imgY = Math.round((pagH - imgH) / 2);
+  var conteudo = "q " + imgW + " 0 0 " + imgH + " " + imgX + " " + imgY + " cm /Im1 Do Q";
+  var objetos = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pagW + " " + pagH +
+      "] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>",
+    null, /* imagem */
+    "<< /Length " + conteudo.length + " >>\nstream\n" + conteudo + "\nendstream"
+  ];
+  var cabecaImg = "<< /Type /XObject /Subtype /Image /Width " + larguraPx + " /Height " + alturaPx +
+    " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpeg.length + " >>\nstream\n";
+  var partes = [], posicoes = [], tamanho = 0;
+  function empurrar(bytes) { partes.push(bytes); tamanho += bytes.length; }
+  function texto(s) { return new TextEncoder().encode(s); }
+  empurrar(texto("%PDF-1.4\n"));
+  objetos.forEach(function (obj, i) {
+    posicoes[i] = tamanho;
+    empurrar(texto((i + 1) + " 0 obj\n"));
+    if (obj === null) { empurrar(texto(cabecaImg)); empurrar(jpeg); empurrar(texto("\nendstream")); }
+    else empurrar(texto(obj));
+    empurrar(texto("\nendobj\n"));
+  });
+  var inicioXref = tamanho;
+  var xref = "xref\n0 6\n0000000000 65535 f \n";
+  posicoes.forEach(function (p) { xref += String(p).padStart(10, "0") + " 00000 n \n"; });
+  xref += "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + inicioXref + "\n%%EOF";
+  empurrar(texto(xref));
+  var pdf = new Uint8Array(tamanho), onde = 0;
+  partes.forEach(function (p) { pdf.set(p, onde); onde += p.length; });
+  return pdf;
+}
+function baixarPDF() {
+  comCartao(function (cv) {
+    var dataUrl = cv.toDataURL("image/jpeg", 0.92);
+    var binario = atob(dataUrl.split(",")[1]);
+    var jpeg = new Uint8Array(binario.length);
+    for (var i = 0; i < binario.length; i++) jpeg[i] = binario.charCodeAt(i);
+    var pdf = montarPDF(jpeg, cv.width, cv.height);
+    var arquivo = new File([pdf], "tirzacalc-meus-registros.pdf", { type: "application/pdf" });
+    if (!compartilharArquivo(arquivo, function () {
+      baixarArquivo(arquivo.name, pdf, "application/pdf"); toast("📄 PDF baixado.");
+    })) { baixarArquivo(arquivo.name, pdf, "application/pdf"); toast("📄 PDF baixado."); }
+  });
 }
 function baixarBackup() {
-  var dados = JSON.stringify({ app: "TirzaCalc Pro", versao: VERSAO, config: config, registros: registros }, null, 2);
+  var dados = JSON.stringify({ app: "TirzaCalc Pro", versao: VERSAO, config: config, registros: registros, aplicacoes: aplicacoes }, null, 2);
   baixarArquivo("tirzacalc-backup.json", dados, "application/json");
   toast("Backup baixado. Guarde para restaurar depois.");
 }
@@ -492,7 +820,22 @@ function validarBackup(obj) {
   regs.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
   /* uma entrada por data: a última vence */
   regs = regs.filter(function (r, i) { return i === regs.length - 1 || regs[i + 1].data !== r.data; });
-  return { config: { altura: altura, pesoInicial: pesoInicial }, registros: regs };
+  var metaPeso = (cfg.metaPeso == null) ? null : Number(cfg.metaPeso);
+  if (metaPeso !== null && (!isFinite(metaPeso) || metaPeso < 20 || metaPeso > 400)) return null;
+  var apls = [];
+  if (obj.aplicacoes != null) {
+    if (!Array.isArray(obj.aplicacoes)) return null;
+    for (var j = 0; j < obj.aplicacoes.length; j++) {
+      var a = obj.aplicacoes[j] || {};
+      var doseA = Number(a.dose);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(a.data || "") || a.data > hojeISO() ||
+          !isFinite(doseA) || doseA <= 0 || doseA > 15) return null;
+      apls.push({ data: a.data, dose: doseA, local: String(a.local || "Outro").slice(0, 30) });
+    }
+    apls.sort(function (x, y) { return x.data < y.data ? -1 : 1; });
+  }
+  return { config: { altura: altura, pesoInicial: pesoInicial, metaPeso: metaPeso },
+           registros: regs, aplicacoes: apls };
 }
 function importarBackup(arquivo) {
   if (!arquivo) return;
@@ -503,10 +846,11 @@ function importarBackup(arquivo) {
     if (!dados) { toast("⚠️ Arquivo inválido. Escolha o backup do TirzaCalc (.json)."); return; }
     if (!confirm("Restaurar backup com " + dados.registros.length + " registro(s)?\n" +
         "Isso substitui a altura, o peso inicial e o histórico atuais deste aparelho.")) return;
-    config = dados.config; registros = dados.registros;
+    config = dados.config; registros = dados.registros; aplicacoes = dados.aplicacoes || [];
     salvar();
     $("altura").value = config.altura ? String(config.altura).replace(".", ",") : "";
     $("pesoInicial").value = config.pesoInicial ? String(config.pesoInicial).replace(".", ",") : "";
+    $("metaPeso").value = config.metaPeso ? String(config.metaPeso).replace(".", ",") : "";
     render();
     toast("✅ Backup restaurado: " + registros.length + " registro(s).");
   };
@@ -555,6 +899,8 @@ document.addEventListener("DOMContentLoaded", function () {
   carregar();
   if (config.altura) $("altura").value = String(config.altura).replace(".", ",");
   if (config.pesoInicial) $("pesoInicial").value = String(config.pesoInicial).replace(".", ",");
+  if (config.metaPeso) $("metaPeso").value = String(config.metaPeso).replace(".", ",");
+  $("aplData").value = hojeISO(); $("aplData").max = hojeISO();
   $("evoData").value = hojeISO();
   $("evoData").max = hojeISO();
   render();
@@ -562,7 +908,18 @@ document.addEventListener("DOMContentLoaded", function () {
   $("dose").addEventListener("keydown", function (e) { if (e.key === "Enter") calcular(); });
   $("btnConfig").onclick = salvarConfig;
   $("btnRegistrar").onclick = registrar;
+  $("btnAplicacao").onclick = registrarAplicacao;
+  $("btnNotif").onclick = function () {
+    if (!("Notification" in window)) { toast("Este aparelho não suporta notificação aqui; o aviso fica no app."); return; }
+    Notification.requestPermission().then(function (p) {
+      toast(p === "granted" ? "🔔 Aviso ligado: ao abrir o app no dia da dose, ele avisa." :
+        "Sem permissão de notificação; o aviso continua dentro do app.");
+      renderAplicacoes();
+    });
+  };
   $("btnBackup").onclick = compartilharRegistros;
+  $("btnPDF").onclick = baixarPDF;
+  $("btnTexto").onclick = baixarTexto;
   $("btnBackupJson").onclick = baixarBackup;
   $("btnImportar").onclick = function () { $("arquivoBackup").click(); };
   $("arquivoBackup").addEventListener("change", function (e) {
