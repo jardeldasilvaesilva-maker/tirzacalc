@@ -14,24 +14,24 @@
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--roxo:#6d28d9;--roxo2:#9333ea;--lilas:#f3e8ff;--texto:#2e1065;--muted:#6b5b8f;--ok:#047857;--erro:#b91c1c;--aviso:#fff7ed;--borda:#e9d5ff}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#ede9fe,#faf5ff 340px);color:var(--texto);min-height:100vh;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#ede9fe,#faf5ff 300px);color:var(--texto);min-height:100vh;padding:12px 12px calc(24px + env(safe-area-inset-bottom))}
 .wrap{max-width:640px;margin:0 auto}
-header{text-align:center;padding:10px 0 14px}
-header img{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 26px rgba(109,40,217,.35)}
-h1{font-size:30px;letter-spacing:-.5px;margin-top:10px}
+header{text-align:center;padding:4px 0 8px}
+header img{width:64px;height:64px;border-radius:18px;box-shadow:0 8px 20px rgba(109,40,217,.3)}
+h1{font-size:26px;letter-spacing:-.5px;margin-top:7px}
 h1 span{color:var(--roxo2)}
-.sub{color:var(--muted);font-size:15px;margin-top:4px}
-.aviso{background:var(--aviso);border:2px solid #fdba74;border-radius:16px;padding:13px 15px;font-size:15px;line-height:1.45;margin:14px 0}
+.sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.aviso{background:var(--aviso);border:1.5px solid #fdba74;border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.4;margin:10px 0;text-align:center}
 .aviso b{color:#9a3412}
-.card{background:#fff;border:1px solid var(--borda);border-radius:22px;padding:20px 18px;margin:16px 0;box-shadow:0 8px 24px rgba(109,40,217,.08)}
-h2{font-size:20px;margin-bottom:6px}
-.dica{color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:14px}
-label{display:block;font-weight:700;font-size:15px;margin:14px 0 7px}
-label small{color:var(--muted);font-weight:500}
-select,input{width:100%;font-size:18px;padding:15px 14px;border:2px solid var(--borda);border-radius:14px;background:#fcfaff;color:var(--texto);outline:none}
+.card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:16px 15px;margin:12px 0;box-shadow:0 6px 18px rgba(109,40,217,.07)}
+h2{font-size:19px;margin-bottom:2px}
+.dica{color:var(--muted);font-size:13px;line-height:1.4;margin-bottom:8px}
+label{display:block;font-weight:700;font-size:12.5px;letter-spacing:.5px;text-transform:uppercase;color:#4c3a75;margin:13px 0 6px}
+label small{color:var(--muted);font-weight:600}
+select,input{width:100%;font-size:17px;padding:13px 13px;border:1.5px solid var(--borda);border-radius:13px;background:#fcfaff;color:var(--texto);outline:none;text-overflow:ellipsis}
 select:focus,input:focus{border-color:var(--roxo2);background:#fff}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.btn{width:100%;border:0;border-radius:16px;padding:17px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--roxo),var(--roxo2));cursor:pointer;margin-top:18px;box-shadow:0 8px 20px rgba(147,51,234,.35)}
+.btn{width:100%;border:0;border-radius:999px;padding:16px;font-size:17.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--roxo),var(--roxo2));cursor:pointer;margin-top:16px;box-shadow:0 8px 20px rgba(147,51,234,.32)}
 .btn:active{transform:scale(.99)}
 .btn.sec{background:#fff;color:var(--roxo);border:2px solid var(--borda);box-shadow:none;font-size:16px;padding:14px}
 .erro{display:none;background:#fef2f2;border:2px solid #fecaca;color:var(--erro);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin-top:14px}
@@ -70,35 +70,34 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 <header>
   <img src="icon-192.png" alt="Ícone do TirzaCalc: seringa sobre uma balança">
   <h1>TirzaCalc <span>Pro</span></h1>
-  <p class="sub">Conversão da dose prescrita + acompanhamento de peso e IMC</p>
+  <p class="sub">Dose da prescrição em UI e traços · peso e IMC</p>
 </header>
 
-<div class="aviso" role="note">⚠️ <b>Ferramenta de apoio.</b> Ela <b>não substitui médico ou farmacêutico</b> e não recomenda dose. Use só a dose que já está na sua prescrição e confira o resultado com a receita antes de aplicar.</div>
+<div class="aviso" role="note">⚠️ <b>Ferramenta de apoio</b> — não substitui médico ou farmacêutico, nem recomenda dose. Use só a dose da prescrição.</div>
 
 <section class="card" aria-labelledby="tit-dose">
-  <h2 id="tit-dose">💉 Converter a dose prescrita</h2>
-  <p class="dica">Escolha a seringa e a concentração escrita no frasco, depois digite a dose da prescrição. O app mostra as unidades (UI), os traços e o volume em mL.</p>
+  <h2 id="tit-dose">💊 Cálculo de Dose</h2>
 
   <label for="tipo">Tipo de seringa</label>
   <select id="tipo">
-    <option value="30">30 UI — capacidade 0,30 mL (1 traço = 1 UI)</option>
-    <option value="50" selected>50 UI — capacidade 0,50 mL (1 traço = 1 UI)</option>
-    <option value="100">100 UI — capacidade 1,00 mL (1 traço = 2 UI)</option>
+    <option value="30">30 UI (1 traço = 1 UI)</option>
+    <option value="50" selected>50 UI (1 traço = 1 UI)</option>
+    <option value="100">100 UI (1 traço = 2 UI)</option>
   </select>
 
-  <label for="conc">Concentração do frasco <small>(mg em 0,5 mL, como está no rótulo)</small></label>
+  <label for="conc">Concentração do frasco <small>(mg/0,5 mL)</small></label>
   <select id="conc">
-    <option value="2.5">2,5 mg / 0,5 mL</option>
-    <option value="5" selected>5 mg / 0,5 mL</option>
-    <option value="7.5">7,5 mg / 0,5 mL</option>
-    <option value="10">10 mg / 0,5 mL</option>
-    <option value="12.5">12,5 mg / 0,5 mL</option>
-    <option value="15">15 mg / 0,5 mL</option>
+    <option value="2.5">2,5 mg</option>
+    <option value="5" selected>5 mg</option>
+    <option value="7.5">7,5 mg</option>
+    <option value="10">10 mg</option>
+    <option value="12.5">12,5 mg</option>
+    <option value="15">15 mg</option>
   </select>
 
   <label for="dose">Dose da prescrição <small>(mg)</small></label>
-  <input id="dose" inputmode="decimal" autocomplete="off" placeholder="Ex.: 2,5">
-  <button class="btn" id="btnCalcular" type="button">Calcular unidades e traços</button>
+  <input id="dose" inputmode="decimal" autocomplete="off" placeholder="Ex: 2,5, 5,0, 7,5">
+  <button class="btn" id="btnCalcular" type="button">Calcular Volume e Traços</button>
   <div class="erro" id="erroDose" role="alert"></div>
 
   <div class="resultado" id="resultado" aria-live="polite">
@@ -112,17 +111,17 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 </section>
 
 <section class="card" aria-labelledby="tit-evo">
-  <h2 id="tit-evo">📊 Peso, IMC e evolução</h2>
-  <p class="dica">Os registros ficam salvos só neste aparelho. A classificação do IMC é a de adultos e também é só uma referência.</p>
+  <h2 id="tit-evo">📊 Monitoramento de Evolução</h2>
+  <p class="dica">Registros salvos só neste aparelho. IMC de adultos, só referência.</p>
 
   <div class="grid2">
     <div>
       <label for="altura">Altura <small>(cm)</small></label>
-      <input id="altura" inputmode="decimal" autocomplete="off" placeholder="Ex.: 170">
+      <input id="altura" inputmode="decimal" autocomplete="off" placeholder="Ex: 170">
     </div>
     <div>
       <label for="pesoInicial">Peso inicial <small>(kg)</small></label>
-      <input id="pesoInicial" inputmode="decimal" autocomplete="off" placeholder="Ex.: 90,0">
+      <input id="pesoInicial" inputmode="decimal" autocomplete="off" placeholder="Ex: 90,0">
     </div>
   </div>
   <button class="btn sec" id="btnConfig" type="button">Salvar altura e peso inicial</button>
@@ -142,7 +141,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
     </div>
     <div>
       <label for="evoPeso">Peso <small>(kg)</small></label>
-      <input id="evoPeso" inputmode="decimal" autocomplete="off" placeholder="Ex.: 88,5">
+      <input id="evoPeso" inputmode="decimal" autocomplete="off" placeholder="Ex: 88,5">
     </div>
   </div>
   <button class="btn" id="btnRegistrar" type="button">+ Registrar peso</button>
@@ -159,7 +158,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 <footer>
   TirzaCalc Pro · Desenvolvido por Jardel da Silva e Silva<br>
   Ferramenta de apoio — não substitui médico ou farmacêutico.<br>
-  <span id="versao">tirzacalc-1</span>
+  <span id="versao">tirzacalc-2</span>
 </footer>
 </div>
 
@@ -174,7 +173,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 
 <script>
 "use strict";
-var VERSAO = "tirzacalc-1";
+var VERSAO = "tirzacalc-2";
 
 /* ===== Contas (mesma matemática do TirzaCalc original, conferida) =====
    Frasco: conc mg em 0,5 mL. Seringa de insulina: 100 UI = 1 mL, logo 0,5 mL = 50 UI.
