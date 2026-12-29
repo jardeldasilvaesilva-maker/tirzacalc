@@ -1,6 +1,8 @@
 {
   "version": "tirzacalc-1",
-  "apkVersionCode": 1,
+  "apkVersionCode": 3,
   "apkUrl": "https://jardeldasilvaesilva-maker.github.io/tirzacalc/TirzaCalc.apk",
-  "notes": ["Nova versao do TirzaCalc: visual roxo novo, contas conferidas, grafico de evolucao e avisos de seguranca. Registros ficam salvos."]
+  "notes": [
+    "Nova versao do TirzaCalc: visual roxo novo, contas conferidas, grafico de evolucao e avisos de seguranca. Registros ficam salvos."
+  ]
 }
