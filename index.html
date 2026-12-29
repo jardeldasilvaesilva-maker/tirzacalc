@@ -35,12 +35,12 @@ select:focus,input:focus{border-color:var(--roxo2);background:#fff}
 .btn:active{transform:scale(.99)}
 .btn.sec{background:#fff;color:var(--roxo);border:2px solid var(--borda);box-shadow:none;font-size:16px;padding:14px}
 .erro{display:none;background:#fef2f2;border:2px solid #fecaca;color:var(--erro);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin-top:14px}
-.resultado{display:none;margin-top:18px;background:linear-gradient(145deg,#6d28d9,#a855f7);color:#fff;border-radius:20px;padding:22px 18px;text-align:center}
-.resultado .rotulo{font-size:14px;opacity:.9;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
-.resultado .grande{font-size:52px;font-weight:900;line-height:1.1;margin:4px 0}
-.resultado .linha{font-size:19px;font-weight:700;margin-top:6px}
-.resultado .detalhe{font-size:15px;line-height:1.5;opacity:.95;margin-top:12px;background:rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;text-align:left}
-.resultado .confira{font-size:14px;line-height:1.45;margin-top:12px;background:#fff7ed;color:#9a3412;border-radius:14px;padding:11px 13px;text-align:left}
+.resultado{display:none;margin-top:16px;background:linear-gradient(145deg,#1e1b4b,#3b2a7a);color:#fff;border-radius:20px;padding:18px 16px 14px;text-align:center}
+.resultado .grande{font-size:50px;font-weight:900;line-height:1.05;letter-spacing:-.5px}
+.resultado .linha{font-size:17px;font-weight:600;color:#c4b5fd;margin-top:5px}
+.resultado .sublinha{font-size:15px;color:#ddd6fe;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.22)}
+.resultado .detalhe{display:none;font-size:13.5px;line-height:1.4;color:#fde68a;margin-top:10px}
+.resultado .confira{font-size:13px;line-height:1.4;color:#fed7aa;margin-top:10px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
 .stat{background:var(--lilas);border-radius:16px;padding:13px 8px;text-align:center}
 .stat .v{font-size:21px;font-weight:900;color:var(--roxo)}
@@ -101,12 +101,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
   <div class="erro" id="erroDose" role="alert"></div>
 
   <div class="resultado" id="resultado" aria-live="polite">
-    <div class="rotulo">Puxe até a marca de</div>
     <div class="grande" id="resUI">-- UI</div>
     <div class="linha" id="resTracos">--</div>
-    <div class="linha" id="resML">-- mL</div>
+    <div class="sublinha" id="resML">-- mL</div>
     <div class="detalhe" id="resDetalhe"></div>
-    <div class="confira">⚠️ Confira com a prescrição e com o rótulo do frasco. Se algo não bater, <b>não aplique</b> — fale com seu médico ou farmacêutico.</div>
+    <div class="confira">⚠️ Confira prescrição e rótulo — se não bater, <b>não aplique</b>.</div>
   </div>
 </section>
 
@@ -158,7 +157,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 <footer>
   TirzaCalc Pro · Desenvolvido por Jardel da Silva e Silva<br>
   Ferramenta de apoio — não substitui médico ou farmacêutico.<br>
-  <span id="versao">tirzacalc-2</span>
+  <span id="versao">tirzacalc-3</span>
 </footer>
 </div>
 
@@ -173,7 +172,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 
 <script>
 "use strict";
-var VERSAO = "tirzacalc-2";
+var VERSAO = "tirzacalc-3";
 
 /* ===== Contas (mesma matemática do TirzaCalc original, conferida) =====
    Frasco: conc mg em 0,5 mL. Seringa de insulina: 100 UI = 1 mL, logo 0,5 mL = 50 UI.
@@ -277,15 +276,16 @@ function calcular() {
     return;
   }
   $("resUI").textContent = fmt(r.ui, 1) + " UI";
-  $("resTracos").textContent = "= " + r.tracos + (r.tracos === 1 ? " traço" : " traços") + " na seringa de " + tipo + " UI";
-  $("resML").textContent = "= " + fmt(r.ml, 3).replace(/0$/, "") + " mL";
-  var det = "Conta: dose de " + fmt(dose, 2).replace(/0$/, "") + " mg ÷ frasco de " + fmt(conc, 1) +
-    " mg/0,5 mL × 50 UI = " + fmt(r.ui, 1) + " UI.";
+  $("resTracos").textContent = r.tracos + (r.tracos === 1 ? " traço" : " traços") + " (seringa " + tipo + "UI)";
+  $("resML").textContent = "💧 " + fmt(r.ml, 3).replace(/0$/, "") + " mL · " + fmt(conc, 1).replace(",0", "") + "mg/0,5mL";
   if (Math.abs(r.doseNoTraco - dose) >= 0.01) {
-    det += " Atenção: o traço inteiro mais perto (" + r.tracos + ") corresponde a cerca de " +
-      fmt(r.doseNoTraco, 2) + " mg. Como a marca exata fica entre traços, confirme com seu médico ou farmacêutico como proceder — não ajuste por conta própria.";
+    $("resDetalhe").textContent = "Marca exata entre traços (traço ≈ " + fmt(r.doseNoTraco, 2) +
+      " mg) — confirme como proceder, não ajuste por conta própria.";
+    $("resDetalhe").style.display = "block";
+  } else {
+    $("resDetalhe").textContent = "";
+    $("resDetalhe").style.display = "none";
   }
-  $("resDetalhe").textContent = det;
   $("resultado").style.display = "block";
   $("resultado").scrollIntoView({ behavior: "smooth", block: "center" });
 }

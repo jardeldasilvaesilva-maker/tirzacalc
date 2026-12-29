@@ -1,8 +1,6 @@
 {
-  "version": "tirzacalc-2",
-  "apkVersionCode": 4,
+  "version": "tirzacalc-3",
+  "apkVersionCode": 1,
   "apkUrl": "https://jardeldasilvaesilva-maker.github.io/tirzacalc/TirzaCalc.apk",
-  "notes": [
-    "Visual limpo e compacto como o original: rotulos curtos, botao Calcular bem visivel e nada cortado. Contas e travas de seguranca mantidas; registros salvos."
-  ]
+  "notes": ["Cartao de resultado compacto como o original: UI grande, tracos e mL numa tela so. Contas e travas de seguranca mantidas; registros salvos."]
 }
