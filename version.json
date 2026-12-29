@@ -1,6 +1,8 @@
 {
   "version": "tirzacalc-5",
-  "apkVersionCode": 1,
+  "apkVersionCode": 6,
   "apkUrl": "https://jardeldasilvaesilva-maker.github.io/tirzacalc/TirzaCalc.apk",
-  "notes": ["Slogan do app no cabecalho e no texto de registros. Contas, travas de seguranca e backup mantidos."]
+  "notes": [
+    "Slogan do app no cabecalho e no texto de registros. Contas, travas de seguranca e backup mantidos."
+  ]
 }
