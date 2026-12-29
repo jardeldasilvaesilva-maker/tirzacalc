@@ -1,0 +1,22 @@
+{
+  "name": "TirzaCalc Pro — Conversão de dose e evolução",
+  "short_name": "TirzaCalc",
+  "description": "Converta a dose já prescrita para unidades e traços da seringa e acompanhe peso e IMC. Ferramenta de apoio, não substitui médico ou farmacêutico.",
+  "lang": "pt-BR",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ede9fe",
+  "theme_color": "#6d28d9",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "id": "./",
+  "categories": ["health", "medical"],
+  "shortcuts": [
+    {"name": "Converter dose", "short_name": "Dose", "url": "./index.html", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}]}
+  ]
+}

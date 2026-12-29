@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TirzaCalc Pro — Conversão de dose e evolução</title>
+<meta name="description" content="Converta a dose já prescrita para unidades e traços da seringa e acompanhe peso e IMC. Ferramenta de apoio, não substitui médico ou farmacêutico.">
+<meta name="theme-color" content="#6d28d9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--roxo:#6d28d9;--roxo2:#9333ea;--lilas:#f3e8ff;--texto:#2e1065;--muted:#6b5b8f;--ok:#047857;--erro:#b91c1c;--aviso:#fff7ed;--borda:#e9d5ff}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#ede9fe,#faf5ff 340px);color:var(--texto);min-height:100vh;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:640px;margin:0 auto}
+header{text-align:center;padding:10px 0 14px}
+header img{width:84px;height:84px;border-radius:22px;box-shadow:0 10px 26px rgba(109,40,217,.35)}
+h1{font-size:30px;letter-spacing:-.5px;margin-top:10px}
+h1 span{color:var(--roxo2)}
+.sub{color:var(--muted);font-size:15px;margin-top:4px}
+.aviso{background:var(--aviso);border:2px solid #fdba74;border-radius:16px;padding:13px 15px;font-size:15px;line-height:1.45;margin:14px 0}
+.aviso b{color:#9a3412}
+.card{background:#fff;border:1px solid var(--borda);border-radius:22px;padding:20px 18px;margin:16px 0;box-shadow:0 8px 24px rgba(109,40,217,.08)}
+h2{font-size:20px;margin-bottom:6px}
+.dica{color:var(--muted);font-size:14px;line-height:1.45;margin-bottom:14px}
+label{display:block;font-weight:700;font-size:15px;margin:14px 0 7px}
+label small{color:var(--muted);font-weight:500}
+select,input{width:100%;font-size:18px;padding:15px 14px;border:2px solid var(--borda);border-radius:14px;background:#fcfaff;color:var(--texto);outline:none}
+select:focus,input:focus{border-color:var(--roxo2);background:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{width:100%;border:0;border-radius:16px;padding:17px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--roxo),var(--roxo2));cursor:pointer;margin-top:18px;box-shadow:0 8px 20px rgba(147,51,234,.35)}
+.btn:active{transform:scale(.99)}
+.btn.sec{background:#fff;color:var(--roxo);border:2px solid var(--borda);box-shadow:none;font-size:16px;padding:14px}
+.erro{display:none;background:#fef2f2;border:2px solid #fecaca;color:var(--erro);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin-top:14px}
+.resultado{display:none;margin-top:18px;background:linear-gradient(145deg,#6d28d9,#a855f7);color:#fff;border-radius:20px;padding:22px 18px;text-align:center}
+.resultado .rotulo{font-size:14px;opacity:.9;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.resultado .grande{font-size:52px;font-weight:900;line-height:1.1;margin:4px 0}
+.resultado .linha{font-size:19px;font-weight:700;margin-top:6px}
+.resultado .detalhe{font-size:15px;line-height:1.5;opacity:.95;margin-top:12px;background:rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;text-align:left}
+.resultado .confira{font-size:14px;line-height:1.45;margin-top:12px;background:#fff7ed;color:#9a3412;border-radius:14px;padding:11px 13px;text-align:left}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--lilas);border-radius:16px;padding:13px 8px;text-align:center}
+.stat .v{font-size:21px;font-weight:900;color:var(--roxo)}
+.stat .r{font-size:12px;color:var(--muted);font-weight:700;margin-top:2px;line-height:1.3}
+#grafico{width:100%;height:auto;display:none;margin-top:6px}
+.hist{list-style:none;margin-top:8px}
+.hist li{display:flex;align-items:center;gap:10px;padding:13px 4px;border-bottom:1px solid #f3e8ff}
+.hist .data{color:var(--muted);font-size:14px;flex:1}
+.hist .peso{font-weight:900;font-size:18px}
+.hist .dif{font-size:13px;font-weight:700;min-width:74px;text-align:right}
+.del{border:0;background:#fef2f2;color:var(--erro);width:40px;height:40px;border-radius:12px;font-size:17px;cursor:pointer;flex:none}
+.vazio{color:var(--muted);text-align:center;padding:18px 8px;font-size:15px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(90px);background:#2e1065;color:#fff;padding:14px 20px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .25s;z-index:50;max-width:92vw;text-align:center;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.toast.mostra{transform:translateX(-50%) translateY(0)}
+.update{display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#2e1065;color:#fff;border-radius:18px;padding:15px;z-index:60;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.update p{font-size:15px;line-height:1.4;margin-bottom:11px}
+.update .row{display:flex;gap:10px}
+.update button{flex:1;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;cursor:pointer}
+.update .agora{background:#a855f7;color:#fff}
+.update .depois{background:rgba(255,255,255,.16);color:#fff}
+footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margin-top:22px}
+@media(max-width:420px){.stats{grid-template-columns:repeat(3,1fr)}.stat .v{font-size:18px}.resultado .grande{font-size:46px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img src="icon-192.png" alt="Ícone do TirzaCalc: seringa sobre uma balança">
+  <h1>TirzaCalc <span>Pro</span></h1>
+  <p class="sub">Conversão da dose prescrita + acompanhamento de peso e IMC</p>
+</header>
+
+<div class="aviso" role="note">⚠️ <b>Ferramenta de apoio.</b> Ela <b>não substitui médico ou farmacêutico</b> e não recomenda dose. Use só a dose que já está na sua prescrição e confira o resultado com a receita antes de aplicar.</div>
+
+<section class="card" aria-labelledby="tit-dose">
+  <h2 id="tit-dose">💉 Converter a dose prescrita</h2>
+  <p class="dica">Escolha a seringa e a concentração escrita no frasco, depois digite a dose da prescrição. O app mostra as unidades (UI), os traços e o volume em mL.</p>
+
+  <label for="tipo">Tipo de seringa</label>
+  <select id="tipo">
+    <option value="30">30 UI — capacidade 0,30 mL (1 traço = 1 UI)</option>
+    <option value="50" selected>50 UI — capacidade 0,50 mL (1 traço = 1 UI)</option>
+    <option value="100">100 UI — capacidade 1,00 mL (1 traço = 2 UI)</option>
+  </select>
+
+  <label for="conc">Concentração do frasco <small>(mg em 0,5 mL, como está no rótulo)</small></label>
+  <select id="conc">
+    <option value="2.5">2,5 mg / 0,5 mL</option>
+    <option value="5" selected>5 mg / 0,5 mL</option>
+    <option value="7.5">7,5 mg / 0,5 mL</option>
+    <option value="10">10 mg / 0,5 mL</option>
+    <option value="12.5">12,5 mg / 0,5 mL</option>
+    <option value="15">15 mg / 0,5 mL</option>
+  </select>
+
+  <label for="dose">Dose da prescrição <small>(mg)</small></label>
+  <input id="dose" inputmode="decimal" autocomplete="off" placeholder="Ex.: 2,5">
+  <button class="btn" id="btnCalcular" type="button">Calcular unidades e traços</button>
+  <div class="erro" id="erroDose" role="alert"></div>
+
+  <div class="resultado" id="resultado" aria-live="polite">
+    <div class="rotulo">Puxe até a marca de</div>
+    <div class="grande" id="resUI">-- UI</div>
+    <div class="linha" id="resTracos">--</div>
+    <div class="linha" id="resML">-- mL</div>
+    <div class="detalhe" id="resDetalhe"></div>
+    <div class="confira">⚠️ Confira com a prescrição e com o rótulo do frasco. Se algo não bater, <b>não aplique</b> — fale com seu médico ou farmacêutico.</div>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="tit-evo">
+  <h2 id="tit-evo">📊 Peso, IMC e evolução</h2>
+  <p class="dica">Os registros ficam salvos só neste aparelho. A classificação do IMC é a de adultos e também é só uma referência.</p>
+
+  <div class="grid2">
+    <div>
+      <label for="altura">Altura <small>(cm)</small></label>
+      <input id="altura" inputmode="decimal" autocomplete="off" placeholder="Ex.: 170">
+    </div>
+    <div>
+      <label for="pesoInicial">Peso inicial <small>(kg)</small></label>
+      <input id="pesoInicial" inputmode="decimal" autocomplete="off" placeholder="Ex.: 90,0">
+    </div>
+  </div>
+  <button class="btn sec" id="btnConfig" type="button">Salvar altura e peso inicial</button>
+
+  <div class="stats">
+    <div class="stat"><div class="v" id="statPeso">--</div><div class="r">peso atual (kg)</div></div>
+    <div class="stat"><div class="v" id="statIMC">--</div><div class="r" id="statIMCrot">IMC</div></div>
+    <div class="stat"><div class="v" id="statDif">--</div><div class="r">desde o início</div></div>
+  </div>
+
+  <svg id="grafico" viewBox="0 0 560 220" role="img" aria-label="Gráfico da evolução do peso"></svg>
+
+  <div class="grid2">
+    <div>
+      <label for="evoData">Data</label>
+      <input id="evoData" type="date">
+    </div>
+    <div>
+      <label for="evoPeso">Peso <small>(kg)</small></label>
+      <input id="evoPeso" inputmode="decimal" autocomplete="off" placeholder="Ex.: 88,5">
+    </div>
+  </div>
+  <button class="btn" id="btnRegistrar" type="button">+ Registrar peso</button>
+  <div class="erro" id="erroEvo" role="alert"></div>
+
+  <ul class="hist" id="hist"></ul>
+  <div class="vazio" id="vazio">Nenhum registro ainda.<br>Salve a altura e o peso inicial, ou registre o peso de hoje.</div>
+
+  <button class="btn sec" id="btnBackup" type="button">⬇️ Baixar cópia dos meus registros</button>
+</section>
+
+<button class="btn sec" id="btnInstalar" type="button" style="display:none">📲 Instalar o TirzaCalc neste aparelho</button>
+
+<footer>
+  TirzaCalc Pro · Desenvolvido por Jardel da Silva e Silva<br>
+  Ferramenta de apoio — não substitui médico ou farmacêutico.<br>
+  <span id="versao">tirzacalc-1</span>
+</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="update" id="updateBox">
+  <p><b>Nova versão do TirzaCalc disponível.</b><br>Atualizar agora? Seus registros ficam salvos.</p>
+  <div class="row">
+    <button class="agora" id="btnUpdAgora" type="button">Atualizar agora</button>
+    <button class="depois" id="btnUpdDepois" type="button">Depois</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var VERSAO = "tirzacalc-1";
+
+/* ===== Contas (mesma matemática do TirzaCalc original, conferida) =====
+   Frasco: conc mg em 0,5 mL. Seringa de insulina: 100 UI = 1 mL, logo 0,5 mL = 50 UI.
+   UI = (dose / conc) * 50 · mL = UI / 100 · traço: 30/50 UI = 1 UI por traço; 100 UI = 2 UI por traço. */
+function converterDose(doseMg, concMgMeioMl, tipoSeringa) {
+  var ui = (doseMg / concMgMeioMl) * 50;
+  var ml = ui / 100;
+  var uiPorTraco = (tipoSeringa === 100) ? 2 : 1;
+  var tracosExatos = ui / uiPorTraco;
+  var tracos = Math.round(tracosExatos);
+  var uiNoTraco = tracos * uiPorTraco;
+  var doseNoTraco = (uiNoTraco / 50) * concMgMeioMl;
+  return { ui: ui, ml: ml, uiPorTraco: uiPorTraco, tracosExatos: tracosExatos,
+           tracos: tracos, uiNoTraco: uiNoTraco, doseNoTraco: doseNoTraco,
+           capacidadeUI: tipoSeringa, cabe: ui <= tipoSeringa };
+}
+function calcularIMC(pesoKg, alturaCm) {
+  var m = alturaCm / 100;
+  return pesoKg / (m * m);
+}
+function classificarIMC(imc) {
+  if (imc < 18.5) return "Abaixo do peso";
+  if (imc < 25) return "Peso normal";
+  if (imc < 30) return "Sobrepeso";
+  if (imc < 35) return "Obesidade grau I";
+  if (imc < 40) return "Obesidade grau II";
+  return "Obesidade grau III";
+}
+function parseNum(v) {
+  if (typeof v !== "string") return NaN;
+  return parseFloat(v.trim().replace(/\s/g, "").replace(",", "."));
+}
+function fmt(n, casas) { return n.toFixed(casas).replace(".", ","); }
+
+/* ===== Dados salvos no aparelho ===== */
+var K_CONFIG = "tirzacalc_v1_config", K_REG = "tirzacalc_v1_registros";
+var config = { altura: null, pesoInicial: null };
+var registros = []; /* [{data:"AAAA-MM-DD", peso:kg}] ordenado por data */
+
+function salvar() {
+  try {
+    localStorage.setItem(K_CONFIG, JSON.stringify(config));
+    localStorage.setItem(K_REG, JSON.stringify(registros));
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  } catch (e) {}
+}
+function carregar() {
+  try {
+    var c = localStorage.getItem(K_CONFIG), r = localStorage.getItem(K_REG);
+    if (c) config = JSON.parse(c);
+    if (r) registros = JSON.parse(r);
+    /* Migração das chaves do TirzaCalc antigo, se existirem neste aparelho */
+    if (!c && !r) {
+      var co = localStorage.getItem("tirzConfigInicial_Pro");
+      var ro = localStorage.getItem("tirzEvolucaoCompleta_Pro");
+      if (co) { var o = JSON.parse(co); config = { altura: o.altura || null, pesoInicial: o.pesoInicial || null }; }
+      if (ro) registros = JSON.parse(ro).map(function (x) { return { data: x.date, peso: x.weight }; });
+      if (co || ro) salvar();
+    }
+  } catch (e) { registros = []; }
+  registros = (registros || []).filter(function (x) {
+    return x && /^\d{4}-\d{2}-\d{2}$/.test(x.data) && isFinite(x.peso) && x.peso > 0;
+  }).sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+}
+function dataBR(iso) { var p = iso.split("-"); return p[2] + "/" + p[1] + "/" + p[0]; }
+function hojeISO() {
+  var d = new Date(), m = String(d.getMonth() + 1).padStart(2, "0"), dia = String(d.getDate()).padStart(2, "0");
+  return d.getFullYear() + "-" + m + "-" + dia;
+}
+
+/* ===== Interface ===== */
+function $(id) { return document.getElementById(id); }
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("mostra");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("mostra"); }, 2800);
+}
+function mostrarErro(id, msg) {
+  var e = $(id);
+  if (msg) { e.textContent = msg; e.style.display = "block"; } else e.style.display = "none";
+}
+
+function calcular() {
+  mostrarErro("erroDose", "");
+  $("resultado").style.display = "none";
+  var tipo = parseInt($("tipo").value, 10);
+  var conc = parseFloat($("conc").value);
+  var dose = parseNum($("dose").value);
+  if (!isFinite(dose) || dose <= 0) {
+    mostrarErro("erroDose", "Digite a dose da prescrição em mg (maior que zero). Ex.: 2,5");
+    $("dose").focus(); return;
+  }
+  if (dose > 15) {
+    mostrarErro("erroDose", "Dose acima de 15 mg não é convertida aqui, por segurança. Confira a prescrição — se estiver mesmo assim, fale com seu médico ou farmacêutico.");
+    $("dose").focus(); return;
+  }
+  var r = converterDose(dose, conc, tipo);
+  if (!r.cabe) {
+    mostrarErro("erroDose", "Essa dose dá " + fmt(r.ui, 1) + " UI (" + fmt(r.ml, 2) + " mL) e NÃO cabe na seringa de " +
+      tipo + " UI. Não force nem divida por conta própria: confirme a seringa e a concentração com seu médico ou farmacêutico.");
+    return;
+  }
+  $("resUI").textContent = fmt(r.ui, 1) + " UI";
+  $("resTracos").textContent = "= " + r.tracos + (r.tracos === 1 ? " traço" : " traços") + " na seringa de " + tipo + " UI";
+  $("resML").textContent = "= " + fmt(r.ml, 3).replace(/0$/, "") + " mL";
+  var det = "Conta: dose de " + fmt(dose, 2).replace(/0$/, "") + " mg ÷ frasco de " + fmt(conc, 1) +
+    " mg/0,5 mL × 50 UI = " + fmt(r.ui, 1) + " UI.";
+  if (Math.abs(r.doseNoTraco - dose) >= 0.01) {
+    det += " Atenção: o traço inteiro mais perto (" + r.tracos + ") corresponde a cerca de " +
+      fmt(r.doseNoTraco, 2) + " mg. Como a marca exata fica entre traços, confirme com seu médico ou farmacêutico como proceder — não ajuste por conta própria.";
+  }
+  $("resDetalhe").textContent = det;
+  $("resultado").style.display = "block";
+  $("resultado").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function pesoAtual() {
+  if (registros.length) return registros[registros.length - 1].peso;
+  return config.pesoInicial || null;
+}
+function render() {
+  var atual = pesoAtual();
+  $("statPeso").textContent = atual ? fmt(atual, 1) : "--";
+  if (atual && config.altura) {
+    var imc = calcularIMC(atual, config.altura);
+    $("statIMC").textContent = fmt(imc, 1);
+    $("statIMCrot").textContent = "IMC · " + classificarIMC(imc);
+  } else { $("statIMC").textContent = "--"; $("statIMCrot").textContent = "IMC (salve a altura)"; }
+  var base = config.pesoInicial || (registros.length ? registros[0].peso : null);
+  if (atual && base) {
+    var dif = atual - base;
+    $("statDif").textContent = (dif > 0 ? "+" : "") + fmt(dif, 1) + " kg";
+  } else $("statDif").textContent = "--";
+
+  var ul = $("hist"); ul.innerHTML = "";
+  $("vazio").style.display = registros.length ? "none" : "block";
+  registros.slice().reverse().forEach(function (rec) {
+    var idx = registros.indexOf(rec);
+    var li = document.createElement("li");
+    var difTxt = "";
+    if (idx > 0) {
+      var d = rec.peso - registros[idx - 1].peso;
+      difTxt = (d > 0 ? "+" : "") + fmt(d, 1) + " kg";
+    }
+    li.innerHTML = '<span class="data"></span><span class="peso"></span><span class="dif"></span>';
+    li.children[0].textContent = dataBR(rec.data);
+    li.children[1].textContent = fmt(rec.peso, 1) + " kg";
+    li.children[2].textContent = difTxt;
+    li.children[2].style.color = difTxt.indexOf("-") === 0 ? "var(--ok)" : (difTxt ? "var(--erro)" : "inherit");
+    var b = document.createElement("button");
+    b.className = "del"; b.type = "button"; b.textContent = "✕";
+    b.setAttribute("aria-label", "Apagar registro de " + dataBR(rec.data));
+    b.onclick = function () {
+      if (confirm("Apagar o registro de " + dataBR(rec.data) + " (" + fmt(rec.peso, 1) + " kg)?")) {
+        registros.splice(idx, 1); salvar(); render(); toast("Registro apagado.");
+      }
+    };
+    li.appendChild(b);
+    ul.appendChild(li);
+  });
+  desenharGrafico();
+}
+function desenharGrafico() {
+  var svg = $("grafico");
+  if (registros.length < 2) { svg.style.display = "none"; return; }
+  var W = 560, H = 220, P = 34;
+  var pesos = registros.map(function (r) { return r.peso; });
+  var min = Math.min.apply(null, pesos), max = Math.max.apply(null, pesos);
+  if (max - min < 2) { max += 1; min -= 1; }
+  var pts = registros.map(function (r, i) {
+    var x = P + (W - 2 * P) * (registros.length === 1 ? 0.5 : i / (registros.length - 1));
+    var y = H - P - (H - 2 * P) * ((r.peso - min) / (max - min));
+    return [x, y];
+  });
+  var linha = pts.map(function (p) { return p[0].toFixed(1) + "," + p[1].toFixed(1); }).join(" ");
+  var circulos = pts.map(function (p) {
+    return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="#9333ea" stroke="#fff" stroke-width="2"/>';
+  }).join("");
+  svg.innerHTML =
+    '<polyline points="' + linha + '" fill="none" stroke="#9333ea" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+    circulos +
+    '<text x="' + P + '" y="20" font-size="15" fill="#6b5b8f" font-weight="700">' + fmt(max, 1) + ' kg</text>' +
+    '<text x="' + P + '" y="' + (H - 8) + '" font-size="15" fill="#6b5b8f" font-weight="700">' + fmt(min, 1) + ' kg</text>' +
+    '<text x="' + (W - P) + '" y="' + (H - 8) + '" font-size="14" fill="#6b5b8f" text-anchor="end">' +
+      dataBR(registros[0].data) + " → " + dataBR(registros[registros.length - 1].data) + "</text>";
+  svg.style.display = "block";
+}
+
+function salvarConfig() {
+  mostrarErro("erroEvo", "");
+  var altura = parseNum($("altura").value), peso = parseNum($("pesoInicial").value);
+  if (!isFinite(altura) || altura < 80 || altura > 250) {
+    mostrarErro("erroEvo", "Informe uma altura válida em centímetros (ex.: 170)."); $("altura").focus(); return;
+  }
+  if (!isFinite(peso) || peso < 20 || peso > 400) {
+    mostrarErro("erroEvo", "Informe um peso inicial válido em kg (ex.: 90,0)."); $("pesoInicial").focus(); return;
+  }
+  config = { altura: altura, pesoInicial: peso };
+  if (!registros.length) registros.push({ data: hojeISO(), peso: peso });
+  salvar(); render(); toast("✅ Altura e peso inicial salvos.");
+}
+function registrar() {
+  mostrarErro("erroEvo", "");
+  var data = $("evoData").value, peso = parseNum($("evoPeso").value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "")) {
+    mostrarErro("erroEvo", "Escolha a data do registro."); return;
+  }
+  if (data > hojeISO()) { mostrarErro("erroEvo", "A data não pode ser no futuro."); return; }
+  if (!isFinite(peso) || peso < 20 || peso > 400) {
+    mostrarErro("erroEvo", "Informe um peso válido em kg (ex.: 88,5)."); $("evoPeso").focus(); return;
+  }
+  var existente = registros.findIndex(function (r) { return r.data === data; });
+  if (existente >= 0) {
+    if (!confirm("Já existe registro em " + dataBR(data) + " (" + fmt(registros[existente].peso, 1) +
+        " kg). Substituir por " + fmt(peso, 1) + " kg?")) return;
+    registros[existente].peso = peso;
+  } else {
+    registros.push({ data: data, peso: peso });
+    registros.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+  }
+  salvar(); render();
+  $("evoPeso").value = "";
+  toast("✅ Peso registrado: " + fmt(peso, 1) + " kg.");
+}
+function baixarBackup() {
+  var dados = JSON.stringify({ app: "TirzaCalc Pro", versao: VERSAO, config: config, registros: registros }, null, 2);
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([dados], { type: "application/json" }));
+  a.download = "tirzacalc-registros.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  toast("Cópia baixada. Guarde o arquivo em lugar seguro.");
+}
+
+/* ===== Instalação + atualização automática ===== */
+var promptInstalar = null;
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault(); promptInstalar = e; $("btnInstalar").style.display = "block";
+});
+function checarAtualizacao() {
+  if (!/^https?:$/.test(location.protocol) || typeof fetch !== "function") return;
+  fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (v) {
+      var novaSite = v && v.version && v.version !== VERSAO;
+      var novaApk = false;
+      try {
+        if (window.AndroidBridge && v.apkVersionCode)
+          novaApk = v.apkVersionCode > window.AndroidBridge.apkVersionCode();
+      } catch (e) {}
+      if (novaSite || novaApk) {
+        $("updateBox").style.display = "block";
+        $("btnUpdAgora").onclick = function () {
+          if (novaApk && v.apkUrl && window.AndroidBridge) {
+            $("btnUpdAgora").textContent = "Baixando…";
+            window.__apkUpd = function (pct, st) {
+              if (st === "erro") { $("btnUpdAgora").textContent = "Tentar de novo"; toast("Não deu para baixar. Confira a internet."); }
+              else if (pct >= 0) $("btnUpdAgora").textContent = "Baixando " + pct + "%";
+            };
+            window.AndroidBridge.updateApk(v.apkUrl);
+          } else if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+            navigator.serviceWorker.getRegistration().then(function (reg) {
+              if (reg) reg.update();
+              setTimeout(function () { location.reload(); }, 600);
+            });
+          } else location.reload();
+        };
+      }
+    }).catch(function () {});
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  carregar();
+  if (config.altura) $("altura").value = String(config.altura).replace(".", ",");
+  if (config.pesoInicial) $("pesoInicial").value = String(config.pesoInicial).replace(".", ",");
+  $("evoData").value = hojeISO();
+  $("evoData").max = hojeISO();
+  render();
+  $("btnCalcular").onclick = calcular;
+  $("dose").addEventListener("keydown", function (e) { if (e.key === "Enter") calcular(); });
+  $("btnConfig").onclick = salvarConfig;
+  $("btnRegistrar").onclick = registrar;
+  $("btnBackup").onclick = baixarBackup;
+  $("btnInstalar").onclick = function () {
+    if (promptInstalar) { promptInstalar.prompt(); promptInstalar = null; $("btnInstalar").style.display = "none"; }
+  };
+  $("btnUpdDepois").onclick = function () { $("updateBox").style.display = "none"; };
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol))
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  checarAtualizacao();
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) checarAtualizacao(); });
+});
+</script>
+</body>
+</html>
