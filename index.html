@@ -21,6 +21,7 @@ header img{width:64px;height:64px;border-radius:18px;box-shadow:0 8px 20px rgba(
 h1{font-size:26px;letter-spacing:-.5px;margin-top:7px}
 h1 span{color:var(--roxo2)}
 .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.slogan{color:var(--roxo);font-size:14.5px;font-weight:700;font-style:italic;margin-top:3px}
 .aviso{background:var(--aviso);border:1.5px solid #fdba74;border-radius:14px;padding:9px 12px;font-size:13.5px;line-height:1.4;margin:10px 0;text-align:center}
 .aviso b{color:#9a3412}
 .card{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:16px 15px;margin:12px 0;box-shadow:0 6px 18px rgba(109,40,217,.07)}
@@ -34,6 +35,7 @@ select:focus,input:focus{border-color:var(--roxo2);background:#fff}
 .btn{width:100%;border:0;border-radius:999px;padding:16px;font-size:17.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--roxo),var(--roxo2));cursor:pointer;margin-top:16px;box-shadow:0 8px 20px rgba(147,51,234,.32)}
 .btn:active{transform:scale(.99)}
 .btn.sec{background:#fff;color:var(--roxo);border:2px solid var(--borda);box-shadow:none;font-size:16px;padding:14px}
+.backupRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.btn.mini{font-size:14.5px;padding:12px 8px;margin-top:0}.dicaBackup{text-align:center;margin-top:8px}
 .erro{display:none;background:#fef2f2;border:2px solid #fecaca;color:var(--erro);border-radius:14px;padding:12px 14px;font-size:15px;line-height:1.45;margin-top:14px}
 .resultado{display:none;margin-top:16px;background:linear-gradient(145deg,#1e1b4b,#3b2a7a);color:#fff;border-radius:20px;padding:18px 16px 14px;text-align:center}
 .resultado .grande{font-size:50px;font-weight:900;line-height:1.05;letter-spacing:-.5px}
@@ -70,7 +72,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 <header>
   <img src="icon-192.png" alt="Ícone do TirzaCalc: seringa sobre uma balança">
   <h1>TirzaCalc <span>Pro</span></h1>
-  <p class="sub">Dose da prescrição em UI e traços · peso e IMC</p>
+  <p class="slogan">Sua dose certa, sua evolução em dia.</p>
 </header>
 
 <div class="aviso" role="note">⚠️ <b>Ferramenta de apoio</b> — não substitui médico ou farmacêutico, nem recomenda dose. Use só a dose da prescrição.</div>
@@ -149,7 +151,13 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
   <ul class="hist" id="hist"></ul>
   <div class="vazio" id="vazio">Nenhum registro ainda.<br>Salve a altura e o peso inicial, ou registre o peso de hoje.</div>
 
-  <button class="btn sec" id="btnBackup" type="button">⬇️ Baixar cópia dos meus registros</button>
+  <button class="btn sec" id="btnBackup" type="button">📋 Compartilhar / baixar meus registros</button>
+  <div class="backupRow">
+    <button class="btn sec mini" id="btnBackupJson" type="button">⬇️ Baixar backup</button>
+    <button class="btn sec mini" id="btnImportar" type="button">⬆️ Restaurar backup</button>
+  </div>
+  <p class="dica dicaBackup">O botão grande gera um texto bonito para ler e compartilhar. O backup é o arquivo para restaurar os registros em outro aparelho.</p>
+  <input type="file" id="arquivoBackup" accept=".json,application/json" style="display:none" aria-label="Escolher arquivo de backup do TirzaCalc">
 </section>
 
 <button class="btn sec" id="btnInstalar" type="button" style="display:none">📲 Instalar o TirzaCalc neste aparelho</button>
@@ -157,7 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 <footer>
   TirzaCalc Pro · Desenvolvido por Jardel da Silva e Silva<br>
   Ferramenta de apoio — não substitui médico ou farmacêutico.<br>
-  <span id="versao">tirzacalc-3</span>
+  <span id="versao">tirzacalc-5</span>
 </footer>
 </div>
 
@@ -172,7 +180,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;margi
 
 <script>
 "use strict";
-var VERSAO = "tirzacalc-3";
+var VERSAO = "tirzacalc-5";
 
 /* ===== Contas (mesma matemática do TirzaCalc original, conferida) =====
    Frasco: conc mg em 0,5 mL. Seringa de insulina: 100 UI = 1 mL, logo 0,5 mL = 50 UI.
@@ -398,14 +406,112 @@ function registrar() {
   $("evoPeso").value = "";
   toast("✅ Peso registrado: " + fmt(peso, 1) + " kg.");
 }
-function baixarBackup() {
-  var dados = JSON.stringify({ app: "TirzaCalc Pro", versao: VERSAO, config: config, registros: registros }, null, 2);
+function baixarArquivo(nome, conteudo, tipo) {
   var a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([dados], { type: "application/json" }));
-  a.download = "tirzacalc-registros.json";
+  a.href = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
+  a.download = nome;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-  toast("Cópia baixada. Guarde o arquivo em lugar seguro.");
+}
+function sinal(n) { return (n > 0 ? "+" : "") + fmt(n, 1); }
+function textoRegistros(agora) {
+  agora = agora || new Date();
+  var linhas = [];
+  linhas.push("TirzaCalc Pro — Meus registros");
+  linhas.push("Sua dose certa, sua evolução em dia.");
+  linhas.push("==============================");
+  linhas.push("");
+  linhas.push("Gerado em: " + agora.toLocaleDateString("pt-BR") + " às " +
+    agora.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
+  linhas.push("");
+  if (config.altura) linhas.push("Altura: " + fmt(config.altura / 100, 2) + " m (" + fmt(config.altura, 0) + " cm)");
+  var base = config.pesoInicial || (registros.length ? registros[0].peso : null);
+  if (base) linhas.push("Peso inicial: " + fmt(base, 1) + " kg");
+  var atual = pesoAtual();
+  if (atual) {
+    linhas.push("Peso atual: " + fmt(atual, 1) + " kg");
+    if (config.altura) {
+      var imcAtual = calcularIMC(atual, config.altura);
+      linhas.push("IMC atual: " + fmt(imcAtual, 1) + " (" + classificarIMC(imcAtual) + ")");
+    }
+    if (base && atual !== base) linhas.push("Diferença desde o início: " + sinal(atual - base) + " kg");
+  }
+  linhas.push("");
+  linhas.push("Histórico de peso");
+  linhas.push("-----------------");
+  if (!registros.length) {
+    linhas.push("Nenhum registro ainda.");
+  } else {
+    registros.forEach(function (rec, i) {
+      var partes = [dataBR(rec.data) + " — " + fmt(rec.peso, 1) + " kg"];
+      if (config.altura) partes.push("IMC " + fmt(calcularIMC(rec.peso, config.altura), 1));
+      if (i > 0) partes.push(sinal(rec.peso - registros[i - 1].peso) + " kg desde o anterior");
+      else if (base && rec.peso !== base) partes.push(sinal(rec.peso - base) + " kg desde o início");
+      linhas.push(partes.join(" · "));
+    });
+  }
+  linhas.push("");
+  linhas.push("Ferramenta de apoio — não substitui médico ou farmacêutico.");
+  return linhas.join("\n") + "\n";
+}
+function compartilharRegistros() {
+  var texto = textoRegistros();
+  var nome = "tirzacalc-meus-registros.txt";
+  function baixar() { baixarArquivo(nome, texto, "text/plain;charset=utf-8"); toast("📋 Registros baixados em texto."); }
+  try {
+    var arquivo = new File([texto], nome, { type: "text/plain" });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [arquivo] })) {
+      navigator.share({ files: [arquivo], title: "TirzaCalc Pro — Meus registros" })
+        .catch(function (e) { if (!e || e.name !== "AbortError") baixar(); });
+      return;
+    }
+  } catch (e) {}
+  baixar();
+}
+function baixarBackup() {
+  var dados = JSON.stringify({ app: "TirzaCalc Pro", versao: VERSAO, config: config, registros: registros }, null, 2);
+  baixarArquivo("tirzacalc-backup.json", dados, "application/json");
+  toast("Backup baixado. Guarde para restaurar depois.");
+}
+function validarBackup(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  var cfg = obj.config || {};
+  var altura = (cfg.altura == null) ? null : Number(cfg.altura);
+  var pesoInicial = (cfg.pesoInicial == null) ? null : Number(cfg.pesoInicial);
+  if (altura !== null && (!isFinite(altura) || altura < 80 || altura > 250)) return null;
+  if (pesoInicial !== null && (!isFinite(pesoInicial) || pesoInicial < 20 || pesoInicial > 400)) return null;
+  if (!Array.isArray(obj.registros)) return null;
+  var regs = [];
+  for (var i = 0; i < obj.registros.length; i++) {
+    var x = obj.registros[i] || {};
+    var data = x.data || x.date, peso = Number(x.peso != null ? x.peso : x.weight);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data || "") || data > hojeISO() ||
+        !isFinite(peso) || peso < 20 || peso > 400) return null;
+    regs.push({ data: data, peso: peso });
+  }
+  regs.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
+  /* uma entrada por data: a última vence */
+  regs = regs.filter(function (r, i) { return i === regs.length - 1 || regs[i + 1].data !== r.data; });
+  return { config: { altura: altura, pesoInicial: pesoInicial }, registros: regs };
+}
+function importarBackup(arquivo) {
+  if (!arquivo) return;
+  var leitor = new FileReader();
+  leitor.onload = function () {
+    var dados = null;
+    try { dados = validarBackup(JSON.parse(String(leitor.result))); } catch (e) {}
+    if (!dados) { toast("⚠️ Arquivo inválido. Escolha o backup do TirzaCalc (.json)."); return; }
+    if (!confirm("Restaurar backup com " + dados.registros.length + " registro(s)?\n" +
+        "Isso substitui a altura, o peso inicial e o histórico atuais deste aparelho.")) return;
+    config = dados.config; registros = dados.registros;
+    salvar();
+    $("altura").value = config.altura ? String(config.altura).replace(".", ",") : "";
+    $("pesoInicial").value = config.pesoInicial ? String(config.pesoInicial).replace(".", ",") : "";
+    render();
+    toast("✅ Backup restaurado: " + registros.length + " registro(s).");
+  };
+  leitor.onerror = function () { toast("⚠️ Não deu para ler o arquivo."); };
+  leitor.readAsText(arquivo);
 }
 
 /* ===== Instalação + atualização automática ===== */
@@ -456,7 +562,13 @@ document.addEventListener("DOMContentLoaded", function () {
   $("dose").addEventListener("keydown", function (e) { if (e.key === "Enter") calcular(); });
   $("btnConfig").onclick = salvarConfig;
   $("btnRegistrar").onclick = registrar;
-  $("btnBackup").onclick = baixarBackup;
+  $("btnBackup").onclick = compartilharRegistros;
+  $("btnBackupJson").onclick = baixarBackup;
+  $("btnImportar").onclick = function () { $("arquivoBackup").click(); };
+  $("arquivoBackup").addEventListener("change", function (e) {
+    importarBackup(e.target.files && e.target.files[0]);
+    e.target.value = "";
+  });
   $("btnInstalar").onclick = function () {
     if (promptInstalar) { promptInstalar.prompt(); promptInstalar = null; $("btnInstalar").style.display = "none"; }
   };
